@@ -2,6 +2,7 @@ package resources
 
 import (
 	"context"
+	"time"
 
 	"github.com/aws/aws-sdk-go/service/lambda" //nolint:staticcheck
 
@@ -66,12 +67,14 @@ func (l *LambdaFunctionLister) List(_ context.Context, o interface{}) ([]resourc
 type LambdaFunction struct {
 	svc          *lambda.Lambda
 	functionName *string
+	LastModified *time.Time
 	tags         map[string]*string
 }
 
 func (f *LambdaFunction) Properties() types.Properties {
 	properties := types.NewProperties()
 	properties.Set("Name", f.functionName)
+	properties.Set("LastModified", f.LastModified)
 
 	for key, val := range f.tags {
 		properties.SetTag(&key, val)
